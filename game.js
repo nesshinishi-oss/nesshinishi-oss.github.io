@@ -3043,9 +3043,8 @@ function secretMansionHTML(opts = {}) {
       <div class="secret-team">${secretTeamHTML()}</div>
       <div class="secret-actions">
         <button class="btn btn-yellow" id="secret-next">${floor === 1 ? '1階に ちょうせん' : 'つぎの かいへ'} <small class="secret-key">N</small></button>
-        <button class="btn btn-red" id="secret-leave">館を でる</button>
       </div>
-      <p class="secret-note">「つよさ」で 種族値・個体値・せいかくを かくにん。「せんとう」で 先頭を いれかえ。「わざ」で Lv50いこうの わざも ふくめて いれかえられる。HP・PPは つぎの しょうぶの まえに ぜんかいふく。Nキーでも つぎの かいへ すすめる。</p>`;
+      <p class="secret-note">「つよさ」で 種族値・個体値・せいかくを かくにん。「せんとう」で 先頭を いれかえ。「わざ」で Lv50いこうの わざも ふくめて いれかえられる。HP・PPは つぎの しょうぶの まえに ぜんかいふく。<b>負けるまで 館から でられない。</b> Nキーでも つぎの かいへ すすめる。</p>`;
   }
   return `
     <div class="secret-hero">
@@ -3065,6 +3064,7 @@ function secretMansionHTML(opts = {}) {
       <li>あいては ランダムな 最終進化 4たい。1階ごとに <b>+1レベル</b></li>
       <li>1かい たたかう たびに、こちらの パチモンは <b>ぜんかいふく</b></li>
       <li>あいては <b>無限</b>に つづく</li>
+      <li><b>負けるまで 館から でられない</b></li>
     </ul>
     <div class="secret-actions">
       <button class="btn btn-yellow" id="secret-start">ちょうせんする</button>
@@ -3078,8 +3078,6 @@ function openSecretMansion(opts = {}) {
   if (start) start.addEventListener('click', () => { Sfx.click(); beginSecretRun(); });
   const next = $('#secret-next');
   if (next) next.addEventListener('click', () => { Sfx.click(); startSecretFloorBattle(); });
-  const leave = $('#secret-leave');
-  if (leave) leave.addEventListener('click', () => { Sfx.click(); leaveSecretMansion(); });
   const close = $('#secret-close');
   if (close) close.addEventListener('click', () => { Sfx.click(); closeModal(); });
   $('#modal-body').querySelectorAll('[data-secret-moves]').forEach(btn => {
@@ -3133,17 +3131,7 @@ async function startSecretFloorBattle() {
     secretStarting = false;
   }
 }
-function leaveSecretMansion() {
-  if (secretRun) {
-    G.party = secretRun.originalParty;
-    secretRun = null;
-    syncHUD();
-    saveGame(true);
-    toast('秘密の館を でた。');
-  }
-  closeModal();
-}
-function endSecretRun(floor, outcome = 'retreat') {
+function endSecretRun(floor, outcome = 'defeat') {
   const f = Math.max(1, Math.floor(floor || (secretRun ? secretRun.floor : 1)));
   if (secretRun) {
     secretRecord(f);
